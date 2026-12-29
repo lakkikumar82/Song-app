@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>X Spotify - Created by Lakki</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body { background-color: #0f0f0f; color: #ffffff; font-family: system-ui, -apple-system, sans-serif; }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-thumb { background: #333; border-radius: 4px; }
+    </style>
+</head>
+<body class="flex flex-col h-screen overflow-hidden">
+
+    <!-- Top Branding & Plugins Bar -->
+    <header class="h-16 bg-black flex items-center justify-between px-6 border-b border-zinc-800">
+        <div class="flex items-center gap-3">
+            <i class="fa-solid fa-music text-2xl text-emerald-500"></i>
+            <span class="text-xl font-bold tracking-tight">X Spotify</span>
+            <span class="text-xs bg-zinc-800 text-zinc-400 px-2 py-0.5 rounded">Created by Lakki</span>
+        </div>
+
+        <div class="flex items-center gap-4">
+            <button onclick="openPluginsModal()" class="bg-zinc-800 hover:bg-zinc-700 text-white px-4 py-2 rounded-full text-sm flex items-center gap-2 transition">
+                <i class="fa-solid fa-plug text-emerald-400"></i> Plugins & Connectors
+            </button>
+            <label class="bg-emerald-500 hover:bg-emerald-400 text-black font-semibold px-4 py-2 rounded-full text-sm cursor-pointer flex items-center gap-2 transition">
+                <i class="fa-solid fa-upload"></i> Add MP3
+                <input type="file" id="mp3Input" accept="audio/*" multiple class="hidden" onchange="handleMp3Upload(this)">
+            </label>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <div class="flex flex-1 overflow-hidden">
+        <!-- Sidebar -->
+        <aside class="w-64 bg-zinc-950 p-4 flex flex-col justify-between hidden md:flex">
+            <nav class="space-y-4">
+                <button onclick="switchTab('home')" class="w-full flex items-center gap-3 text-emerald-400 font-medium">
+                    <i class="fa-solid fa-house"></i> Home
+                </button>
+                <button onclick="switchTab('mysongs')" class="w-full flex items-center gap-3 text-zinc-400 hover:text-white transition">
+                    <i class="fa-solid fa-list-music"></i> My Songs
+                </button>
+                <button onclick="switchTab('playlists')" class="w-full flex items-center gap-3 text-zinc-400 hover:text-white transition">
+                    <i class="fa-solid fa-folder-open"></i> Playlists
+                </button>
+            </nav>
+            <div class="text-xs text-zinc-500 border-t border-zinc-800 pt-4">
+                <div>X Spotify v2.0</div>
+                <div>Created by Lakki</div>
+            </div>
+        </aside>
+
+        <!-- Main Dashboard -->
+        <main id="mainContent" class="flex-1 p-6 overflow-y-auto bg-gradient-to-b from-zinc-900 to-black">
+            <h1 id="pageTitle" class="text-2xl font-bold mb-6">Welcome back, Lakki</h1>
+            <div id="songsList" class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-4">
+                <!-- Tracks will load here -->
+            </div>
+        </main>
+
+        <!-- Queue Section -->
+        <aside class="w-80 bg-zinc-950 p-4 border-l border-zinc-800 hidden lg:flex flex-col">
+            <h3 class="text-sm font-semibold uppercase tracking-wider text-zinc-400 mb-4">Queue</h3>
+            <div id="queueList" class="flex-1 overflow-y-auto space-y-2">
+                <!-- Queue items -->
+            </div>
+        </aside>
+    </div>
+
+    <!-- Persistent Bottom Player -->
+    <footer class="h-20 bg-zinc-900 border-t border-zinc-800 flex items-center justify-between px-6">
+        <div class="flex items-center gap-4 w-1/4">
+            <div class="w-12 h-12 bg-zinc-800 rounded flex items-center justify-center text-zinc-400">
+                <i class="fa-solid fa-music"></i>
+            </div>
+            <div>
+                <div id="trackTitle" class="font-medium text-sm">Select a song</div>
+                <div id="trackArtist" class="text-xs text-zinc-400">X Spotify</div>
+            </div>
+        </div>
+
+        <!-- Controls -->
+        <div class="flex flex-col items-center gap-2">
+            <div class="flex items-center gap-6">
+                <button id="shuffleBtn" class="text-zinc-400 hover:text-white"><i class="fa-solid fa-shuffle"></i></button>
+                <button onclick="prevTrack()" class="text-white hover:text-emerald-400"><i class="fa-solid fa-backward-step"></i></button>
+                <button onclick="togglePlay()" class="w-10 h-10 bg-white hover:bg-zinc-200 text-black rounded-full flex items-center justify-center transition">
+                    <i id="playIcon" class="fa-solid fa-play"></i>
+                </button>
+                <button onclick="nextTrack()" class="text-white hover:text-emerald-400"><i class="fa-solid fa-forward-step"></i></button>
+                <button id="repeatBtn" class="text-zinc-400 hover:text-white"><i class="fa-solid fa-repeat"></i></button>
+            </div>
+            <div class="flex items-center gap-3 w-96">
+                <span id="currentTime" class="text-xs text-zinc-400">0:00</span>
+                <input id="seekBar" type="range" min="0" max="100" value="0" class="flex-1 accent-emerald-500 cursor-pointer">
+                <span id="durationTime" class="text-xs text-zinc-400">0:00</span>
+            </div>
+        </div>
+
+        <div class="w-1/4 flex justify-end items-center gap-2">
+            <i class="fa-solid fa-volume-high text-zinc-400"></i>
+            <input type="range" id="volumeBar" min="0" max="100" value="80" class="w-24 accent-emerald-500 cursor-pointer">
+        </div>
+    </footer>
+
+    <!-- Plugins Modal -->
+    <div id="pluginsModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="bg-zinc-900 border border-zinc-800 w-full max-w-lg rounded-2xl p-6">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-xl font-bold">Plugins & App Connectors</h2>
+                <button onclick="closePluginsModal()" class="text-zinc-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="space-y-4">
+                <div class="flex items-center justify-between p-3 bg-zinc-950 rounded-lg">
+                    <div>
+                        <div class="font-medium">Spotify Sync</div>
+                        <div class="text-xs text-zinc-400">Connect official Spotify library</div>
+                    </div>
+                    <input type="checkbox" checked class="accent-emerald-500">
+                </div>
+                <div class="flex items-center justify-between p-3 bg-zinc-950 rounded-lg">
+                    <div>
+                        <div class="font-medium">YouTube Music Connector</div>
+                        <div class="text-xs text-zinc-400">Stream tracks from YT Music</div>
+                    </div>
+                    <input type="checkbox" checked class="accent-emerald-500">
+                </div>
+                <div class="flex items-center justify-between p-3 bg-zinc-950 rounded-lg">
+                    <div>
+                        <div class="font-medium">JioSaavn / Wynk API</div>
+                        <div class="text-xs text-zinc-400">Regional audio plugin</div>
+                    </div>
+                    <input type="checkbox" class="accent-emerald-500">
+                </div>
+                <div class="flex items-center justify-between p-3 bg-zinc-950 rounded-lg">
+                    <div>
+                        <div class="font-medium">Local Device Scanner</div>
+                        <div class="text-xs text-zinc-400">Scan phone MP3 storage</div>
+                    </div>
+                    <input type="checkbox" checked class="accent-emerald-500">
+                </div>
+            </div>
+            <button onclick="closePluginsModal()" class="w-full mt-6 bg-emerald-500 hover:bg-emerald-400 text-black font-semibold py-2.5 rounded-full">
+                Save Connectors
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Sample Audio Player Logic
+        let audio = new Audio();
+        let isPlaying = false;
+        let текущTrackIndex = 0;
+
+        const tracks = [
+            { id: 1, title: "Night Walk", artist: "Lakki", url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" },
+            { id: 2, title: "Echoes", artist: "Lakki", url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3" }
+        ];
+
+        function playTrack(index) {
+            if (tracks[index]) {
+                audio.src = tracks[index].url;
+                document.getElementById('trackTitle').innerText = tracks[index].title;
+                document.getElementById('trackArtist').innerText = tracks[index].artist;
+                audio.play();
+                isPlaying = true;
+                document.getElementById('playIcon').className = 'fa-solid fa-pause';
+            }
+        }
+
+        function togglePlay() {
+            if (isPlaying) {
+                audio.pause();
+                document.getElementById('playIcon').className = 'fa-solid fa-play';
+            } else {
+                audio.play().catch(() => playTrack(текущTrackIndex));
+                document.getElementById('playIcon').className = 'fa-solid fa-pause';
+            }
+            isPlaying = !isPlaying;
+        }
+
+        function nextTrack() {
+            текущTrackIndex = (текущTrackIndex + 1) % tracks.length;
+            playTrack(текущTrackIndex);
+        }
+
+        function prevTrack() {
+            текущTrackIndex = (текущTrackIndex - 1 + tracks.length) % tracks.length;
+            playTrack(текущTrackIndex);
+        }
+
+        function handleMp3Upload(input) {
+            Array.from(input.files).forEach(file => {
+                const url = URL.createObjectURL(file);
+                tracks.push({
+                    id: Date.now() + Math.random(),
+                    title: file.name.replace(/\.[^/.]+$/, ""),
+                    artist: "Local MP3",
+                    url: url
+                });
+            });
+            renderSongs();
+        }
+
+        function renderSongs() {
+            const container = document.getElementById('songsList');
+            container.innerHTML = tracks.map((track, idx) => `
+                <div onclick="playTrack(${idx})" class="p-4 bg-zinc-900/40 hover:bg-zinc-900 rounded-lg cursor-pointer transition group">
+                    <div class="aspect-square bg-zinc-800 rounded mb-3 flex items-center justify-center text-zinc-500 group-hover:text-emerald-500 transition">
+                        <i class="fa-solid fa-music text-3xl"></i>
+                    </div>
+                    <div class="font-semibold text-sm truncate">${track.title}</div>
+                    <div class="text-xs text-zinc-400 truncate">${track.artist}</div>
+                </div>
+            `).join('');
+        }
+
+        function switchTab(tab) {
+            document.getElementById('pageTitle').innerText = tab === 'mysongs' ? 'My Songs' : 'Welcome back, Lakki';
+            renderSongs();
+        }
+
+        function openPluginsModal() { document.getElementById('pluginsModal').classList.remove('hidden'); document.getElementById('pluginsModal').classList.add('flex'); }
+        function closePluginsModal() { document.getElementById('pluginsModal').classList.add('hidden'); document.getElementById('pluginsModal').classList.remove('flex'); }
+
+        audio.addEventListener('timeupdate', () => {
+            const bar = document.getElementById('seekBar');
+            bar.value = (audio.currentTime / audio.duration) * 100 || 0;
+            document.getElementById('currentTime').innerText = formatTime(audio.currentTime);
+            document.getElementById('durationTime').innerText = formatTime(audio.duration || 0);
+        });
+
+        document.getElementById('seekBar').addEventListener('input', (e) => {
+            audio.currentTime = (e.target.value / 100) * audio.duration;
+        });
+
+        document.getElementById('volumeBar').addEventListener('input', (e) => {
+            audio.volume = e.target.value / 100;
+        });
+
+        function formatTime(s) {
+            const mins = Math.floor(s / 60);
+            const secs = Math.floor(s % 60);
+            return `${mins}:${secs < 10 ? '0' : ''}${secs}`;
+        }
+
+        renderSongs();
+    </script>
+</body>
+</html>
